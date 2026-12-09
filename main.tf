@@ -14,5 +14,15 @@ resource "azurerm_stream_analytics_output_cosmosdb" "stream_analytics_output_cos
   authentication_mode      = each.value.authentication_mode
   document_id              = each.value.document_id
   partition_key            = each.value.partition_key
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

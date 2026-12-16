@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_cosmosdbs : (
+        (v.cosmosdb_account_key_key_vault_id == null) == (v.cosmosdb_account_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both cosmosdb_account_key_key_vault_id and cosmosdb_account_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_cosmosdbs : (
         length(v.name) > 0
       )
     ])
@@ -57,10 +65,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_cosmosdbs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.stream_analytics_job_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_cosmosdbs : (
         v.cosmosdb_account_key == null || (length(v.cosmosdb_account_key) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_cosmosdbs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cosmosdb_sql_database_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -92,8 +116,7 @@ EOT
         v.authentication_mode == null || (contains(["ConnectionString", "Msi"], v.authentication_mode))
       )
     ])
-    error_message = "must be one of: ConnectionString, Msi"
+    error_message = "must be one of: \"ConnectionString\", \"Msi\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
